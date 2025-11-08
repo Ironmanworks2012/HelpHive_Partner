@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Plans | HelpHive Partner</title>
+    <link rel="stylesheet" href="css/partner.css">
+
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        /* Existing CSS preserved — only cleaned */
+        .plans-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 2px solid #FAF3E0;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .plan-card.selected {
+            border-color: #ff9100;
+            transform: scale(1.02);
+        }
+
+        .plan-card.popular {
+            border-color: #ff9100;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff9100;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            color: #4B2E05;
+            margin-bottom: 1rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            color: #ff9100;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .plan-period {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+        }
+
+        .plan-features li {
+            padding: 0.5rem 0;
+            color: #555;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+
+        .btn-subscribe {
+            background: #ff9100;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn-subscribe:hover {
+            background: #e98000;
+        }
+
+        .btn-subscribe:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .current-plan {
+            background: #FFF8E7;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid #ff9100;
+        }
+
+        .payment-methods {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border: 2px solid #FAF3E0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .payment-option:hover {
+            border-color: #ff9100;
+        }
+
+        .payment-option.selected {
+            border-color: #ff9100;
+            background: #FFF8E7;
+        }
+
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .payment-details {
+            flex: 1;
+        }
+
+        .payment-details h4 {
+            margin: 0 0 0.3rem 0;
+            color: #4B2E05;
+        }
+
+        .payment-details p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ff9100;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        /* --- Dropdown Menu Styling --- */
+        .menu-container {
+            position: fixed;
+            /* always stays visible in top right */
+            top: 8px;
+            right: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            /* stays above everything */
+        }
+
+        .menu-dots {
+            font-size: 26px;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .menu-dots:hover {
+            background: #ff9100;
+            color: #000000;
+            transform: scale(1.1);
+        }
+
+        .menu-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background-color: #fff;
+            min-width: 170px;
+            border-radius: 12px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+            z-index: 10000;
+            overflow: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        /* Visible state */
+        .menu-content.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .menu-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 15px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .menu-content a:hover {
+            background-color: #ff9100;
+            color: rgb(255, 255, 255);
+        }
+
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">Help<span>Hive</span> Partner</div>
+        <div class="menu-container">
+            <div class="menu-dots" onclick="toggleMenu()">⋮</div>
+            <div id="menuDropdown" class="menu-content">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="earnings.html">Earnings</a>
+                <a href="profile.html">Profile</a>
+                <a href="subscription-plans.html">Subscription</a>
+                <a href="login.html">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="plans-container">
+        <div class="page-header">
+            <h1>Choose Your Subscription Plan</h1>
+            <p>Select a plan that works best for your business</p>
+        </div>
+
+        <!-- Current Plan Status -->
+        <div class="current-plan" id="currentPlanStatus">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading your subscription status...</p>
+            </div>
+        </div>
+
+        <!-- Subscription Plans -->
+        <div class="plans-grid">
+            <div class="plan-card">
+                <div class="plan-name">Daily Pass</div>
+                <div class="plan-price">₹49<span class="plan-period">/day</span></div>
+                <ul class="plan-features">
+                    <li>✅ Access to all bookings</li>
+                    <li>✅ Keep 85% of earnings</li>
+                    <li>✅ 15% platform fee</li>
+                    <li>✅ Basic support</li>
+                    <li>⏰ 24-hour validity</li>
+                </ul>
+                <button class="btn-subscribe" onclick="selectPlan('daily', 49, event)">Choose Daily</button>
+            </div>
+
+            <div class="plan-card popular">
+                <div class="popular-badge">MOST POPULAR</div>
+                <div class="plan-name">Weekly Pro</div>
+                <div class="plan-price">₹299<span class="plan-period">/week</span></div>
+                <ul class="plan-features">
+                    <li>✅ Access to all bookings</li>
+                    <li>✅ Keep 90% of earnings</li>
+                    <li>✅ 10% platform fee</li>
+                    <li>✅ Priority support</li>
+                    <li>✅ Featured in listings</li>
+                    <li>⏰ 7-day validity</li>
+                </ul>
+                <button class="btn-subscribe" onclick="selectPlan('weekly', 299, event)">Choose Weekly</button>
+            </div>
+
+            <div class="plan-card">
+                <div class="plan-name">Monthly Elite</div>
+                <div class="plan-price">₹999<span class="plan-period">/month</span></div>
+                <ul class="plan-features">
+                    <li>✅ Access to all bookings</li>
+                    <li>✅ Keep 95% of earnings</li>
+                    <li>✅ 5% platform fee</li>
+                    <li>✅ 24/7 priority support</li>
+                    <li>✅ Top featured placement</li>
+                    <li>✅ Premium badge</li>
+                    <li>⏰ 30-day validity</li>
+                </ul>
+                <button class="btn-subscribe" onclick="selectPlan('monthly', 999, event)">Choose Monthly</button>
+            </div>
+        </div>
+
+        <div class="payment-methods">
+            <h3>Select Payment Method</h3>
+
+            <div class="payment-option" onclick="selectPayment('gpay', event)">
+                <div class="payment-icon" style="background: #4285F4; color: white;">G</div>
+                <div class="payment-details">
+                    <h4>Google Pay</h4>
+                    <p>Fast and secure UPI payments</p>
+                </div>
+            </div>
+
+            <div class="payment-option" onclick="selectPayment('upi', event)">
+                <div class="payment-icon" style="background: #0084FF; color: white;">UPI</div>
+                <div class="payment-details">
+                    <h4>UPI Payment</h4>
+                    <p>Google Pay, PhonePe, Paytm, BHIM UPI</p>
+                </div>
+            </div>
+
+            <div class="payment-option" onclick="selectPayment('card', event)">
+                <div class="payment-icon" style="background: #FF6B35; color: white;">💳</div>
+                <div class="payment-details">
+                    <h4>Credit/Debit Card</h4>
+                    <p>Visa, MasterCard, RuPay, American Express</p>
+                </div>
+            </div>
+
+            <div class="payment-option" onclick="selectPayment('netbanking', event)">
+                <div class="payment-icon" style="background: #34A853; color: white;">🏦</div>
+                <div class="payment-details">
+                    <h4>Net Banking</h4>
+                    <p>All major Indian banks</p>
+                </div>
+            </div>
+
+            <div class="payment-option" onclick="selectPayment('wallet', event)">
+                <div class="payment-icon" style="background: #FBBC05; color: white;">👛</div>
+                <div class="payment-details">
+                    <h4>Mobile Wallets</h4>
+                    <p>Paytm Wallet, PhonePe Wallet, Amazon Pay</p>
+                </div>
+            </div>
+
+            <button id="payButton" class="btn-subscribe" style="margin-top: 2rem; display: none;">
+                Proceed to Pay ₹<span id="paymentAmount">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Safe Global Functions -->
+    <script>
+        window.selectPlan = function (planType, amount, event) {
+            console.log('Plan selected:', planType, amount);
+            if (event) event.stopPropagation();
+        };
+
+        window.selectPayment = function (method, event) {
+            console.log('Payment method selected:', method);
+            if (event) event.stopPropagation();
+        };
+
+        window.toggleMenu = function () {
+            const menu = document.getElementById('menuDropdown');
+            if (menu) menu.classList.toggle('show');
+        };
+    </script>
+
+    <!-- Firebase check -->
+    <script type="module">
+        fetch('/firebase.js')
+            .then(r => console.log(r.ok ? '✅ firebase.js found' : '❌ firebase.js not found'))
+            .catch(e => console.error('❌ Network error:', e));
+    </script>
+
+    <!-- JS for menu -->
+    <script>
+        function toggleMenu() {
+            document.getElementById("menuDropdown").classList.toggle("show");
+        }
+
+        window.onclick = function (event) {
+            if (!event.target.matches('.menu-dots')) {
+                const dropdowns = document.getElementsByClassName("menu-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    const openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Subscription logic -->
+    <script type="module" src="js/subscription.js"></script>
+
+</body>
+
+</html>

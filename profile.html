@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Partner Profile | HelpHive</title>
+    <link rel="stylesheet" href="css/partner.css" />
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(120deg, #f3f2f1, #f8d7a8);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #ff9100;
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .profile-container {
+            background: white;
+            max-width: 600px;
+            margin: 3rem auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        .profile-photo {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-photo img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ff9100;
+        }
+
+        .profile-info label {
+            display: block;
+            color: #444;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        .profile-info input,
+        .profile-info select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-top: 0.3rem;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        .profile-info input:focus,
+        .profile-info select:focus {
+            border-color: #ff9100;
+        }
+
+        .btn-save {
+            display: block;
+            width: 100%;
+            margin-top: 2rem;
+            background: #ff9100;
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-save:hover {
+            background: #e98000;
+        }
+
+        .logout {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .logout a {
+            color: #ff9100;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .logout a:hover {
+            text-decoration: underline;
+        }
+
+        /* Menu styles */
+        .menu-container {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+        }
+
+        .menu-dots {
+            font-size: 26px;
+            cursor: pointer;
+            user-select: none;
+            padding: 6px 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: rgb(255, 157, 0);
+            transition: 0.3s;
+        }
+
+        .menu-dots:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .menu-content {
+            display: none;
+            position: absolute;
+            top: 35px;
+            right: 0;
+            background-color: rgb(248, 245, 245);
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        .menu-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background 0.3s;
+        }
+
+        .menu-content a:hover {
+            background-color: #ffffff;
+        }
+
+        .show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading styles */
+        #loadingOverlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            font-family: Poppins, sans-serif;
+            z-index: 9999;
+        }
+
+        .spinner {
+            border: 6px solid #eee;
+            border-top: 6px solid #ff9100;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar-->
+    <header class="navbar">
+        <div class="logo">Help<span>Hive</span> Partner</div>
+
+        <!-- Menu dots -->
+        <div class="menu-container">
+            <div class="menu-dots" onclick="toggleMenu()">:</div>
+            <div id="menuDropdown" class="menu-content">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="earnings.html">Earnings</a>
+                <a href="profile.html">Profile</a>
+                <a href="login.html">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="profile-container">
+        <div class="profile-photo">
+            <img id="profilePreview" src="images/faceless.png" alt="Profile Photo" />
+        </div>
+
+        <form id="profileForm" class="profile-info">
+            <label>Full Name</label>
+            <input type="text" id="name" required />
+
+            <label>Email Address (already entered)</label>
+            <input type="email" id="email" disabled />
+
+            <label>Phone Number</label>
+            <input type="tel" id="phone" required />
+
+            <label>Profession</label>
+            <select id="profileProfession" required>
+                <option value="">Select Profession</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Plumber">Plumber</option>
+                <option value="Maid">Maid</option>
+                <option value="Cook">Cook</option>
+                <option value="Painter">Painter</option>
+                <option value="Tutor">Tutor</option>
+                <option value="Cleaner">Cleaner</option>
+                <option value="Carpenter">Carpenter</option>
+                <!-- <option value="Mechanic">Mechanic</option> -->
+            </select>
+
+            <label>Location</label>
+            <input type="text" id="location" placeholder="City, Area" required />
+
+            <button type="submit" class="btn-save">Save Changes</button>
+            
+            <div id="successMessage" class="success-message">
+                ✅ Profile updated successfully! Redirecting to dashboard...
+            </div>
+        </form>
+
+        <div class="logout">
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </div>
+<!-- Add this to your profile.html form, after the location field -->
+<div class="pricing-section" style="margin: 2rem 0; padding: 1.5rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #ff9100;">
+    <h3 style="color: #4B2E05; margin-bottom: 1rem;">💰 Service Pricing</h3>
+    <p style="color: #666; margin-bottom: 1rem; font-size: 0.9rem;">
+        Set your service charges. Maximum limits are set by platform to ensure fair pricing.
+    </p>
+
+    <!-- Electrician Pricing -->
+    <div class="price-field" id="electricianPriceField" style="display: none; margin-bottom: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+            ⚡ Electrician Service Charge (Max: ₹800)
+        </label>
+        <input type="number" id="electricianPrice" placeholder="Enter your charge (₹)" 
+               min="100" max="800" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px;">
+        <small style="color: #666;">Minimum: ₹100, Maximum: ₹800 per service</small>
+    </div>
+
+    <!-- Plumber Pricing -->
+    <div class="price-field" id="plumberPriceField" style="display: none; margin-bottom: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+            🔧 Plumber Service Charge (Max: ₹700)
+        </label>
+        <input type="number" id="plumberPrice" placeholder="Enter your charge (₹)" 
+               min="100" max="700" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px;">
+        <small style="color: #666;">Minimum: ₹100, Maximum: ₹700 per service</small>
+    </div>
+
+    <!-- Cleaner Pricing -->
+    <div class="price-field" id="cleanerPriceField" style="display: none; margin-bottom: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+            🧹 Cleaning Service Charge (Max: ₹600)
+        </label>
+        <input type="number" id="cleanerPrice" placeholder="Enter your charge (₹)" 
+               min="80" max="600" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px;">
+        <small style="color: #666;">Minimum: ₹80, Maximum: ₹600 per service</small>
+    </div>
+
+    <!-- Painter Pricing -->
+    <div class="price-field" id="painterPriceField" style="display: none; margin-bottom: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+            🎨 Painting Service Charge (Max: ₹900)
+        </label>
+        <input type="number" id="painterPrice" placeholder="Enter your charge (₹)" 
+               min="150" max="900" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px;">
+        <small style="color: #666;">Minimum: ₹150, Maximum: ₹900 per service</small>
+    </div>
+
+    <!-- Carpenter Pricing -->
+    <div class="price-field" id="carpenterPriceField" style="display: none; margin-bottom: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+            🪚 Carpenter Service Charge (Max: ₹750)
+        </label>
+        <input type="number" id="carpenterPrice" placeholder="Enter your charge (₹)" 
+               min="120" max="750" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px;">
+        <small style="color: #666;">Minimum: ₹120, Maximum: ₹750 per service</small>
+    </div>
+
+    <!-- Mechanic Pricing -->
+    <div class="price-field" id="mechanicPriceField" style="display: none; margin-bottom: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+            🔩 Mechanic Service Charge (Max: ₹850)
+        </label>
+        <input type="number" id="mechanicPrice" placeholder="Enter your charge (₹)" 
+               min="100" max="850" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 6px;">
+        <small style="color: #666;">Minimum: ₹100, Maximum: ₹850 per service</small>
+    </div>
+
+    <div id="pricingMessage" style="margin-top: 1rem; padding: 0.8rem; border-radius: 6px; display: none;"></div>
+</div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; font-size: 1.2rem; color: #333;">Loading your profile...</p>
+    </div>
+
+    <script type="module" src="js/profile.js"></script>
+</body>
+</html>

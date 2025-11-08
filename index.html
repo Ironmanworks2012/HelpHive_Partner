@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHive Partner Portal</title>
+  <link rel="stylesheet" href="css/partner.css">
+
+  <style>
+    /* Menu styles */
+    .menu-container {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+    }
+
+    .menu-dots {
+      font-size: 26px;
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: 50%;
+      transition: background 0.3s;
+    }
+
+    .menu-dots:hover {
+      background-color: #f1f1f1;
+    }
+
+    .menu-content {
+      display: none;
+      position: absolute;
+      top: 35px;
+      right: 0;
+      background-color: white;
+      min-width: 160px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    .menu-content a {
+      color: #333;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      transition: background 0.3s;
+    }
+
+    .menu-content a:hover {
+      background-color: #f5f5f5;
+    }
+
+    .show {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+</head>
+
+
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="index.html">
+      <div class="logo">Help<span>Hive</span> Partner</div>
+    </a>
+
+    <!-- Menu dots -->
+    <div class="menu-container">
+      <div class="menu-dots" onclick="toggleMenu()">⋮</div>
+      <div id="menuDropdown" class="menu-content">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="earnings.html">Earnings</a>
+        <a href="profile.html">Profile</a>
+        <a href="login.html">Logout</a>
+        <a href="subscription-plans.html">Subscription</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Welcome to <span>HelpHive Partner Hub</span></h1>
+      <p>Get connected with local clients, manage your work, and grow your business with us.</p>
+      <a href="signup.html"><button class="btn-primary">Join Now</button></a>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <h2>Why Work with HelpHive?</h2>
+    <div class="feature-grid">
+      <div class="card">
+        <h3>Monthly Plan, Unlimited Jobs</h3>
+        <p>Pay once a month, and accept unlimited bookings—no hidden fees.</p>
+      </div>
+      <div class="card">
+        <h3>Verified Clients</h3>
+        <p>We verify all clients to ensure safety and genuine work.</p>
+      </div>
+      <div class="card">
+        <h3>Track Earnings Easily</h3>
+        <p>Monitor your income and job performance directly from your dashboard.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 HelpHive. All rights reserved.</p>
+  </footer>
+
+  <!-- JS for menu -->
+  <script>
+    function toggleMenu() {
+      document.getElementById("menuDropdown").classList.toggle("show");
+    }
+
+    window.onclick = function (event) {
+      if (!event.target.matches('.menu-dots')) {
+        const dropdowns = document.getElementsByClassName("menu-content");
+        for (let i = 0; i < dropdowns.length; i++) {
+          const openDropdown = dropdowns[i];
+          if (openDropdown.classList.contains('show')) {
+            openDropdown.classList.remove('show');
+          }
+        }
+      }
+    }
+  </script>
+
+</body>
+
+</html>

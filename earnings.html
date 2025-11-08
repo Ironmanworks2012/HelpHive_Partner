@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Earnings | HelpHive Partner</title>
+  <link rel="stylesheet" href="css/partner.css">
+  <style>
+    /* Your existing CSS styles */
+    header {
+      background: #CC5500;
+      color: white;
+      text-align: center;
+      padding: 1rem 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .earnings-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: #FFF8E7;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .summary-cards {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: white;
+      border-left: 6px solid #CC5500;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      width: 220px;
+      text-align: center;
+      margin: 0.5rem;
+      transition: 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card h2 {
+      color: #CC5500;
+      font-size: 1.8rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .recent-jobs h3 {
+      text-align: center;
+      color: #4B2E05;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background: #CC5500;
+      color: white;
+    }
+
+    tr:hover {
+      background: #f8f1de;
+    }
+
+    .btn-back {
+      display: inline-block;
+      margin-top: 2rem;
+      background: #CC5500;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn-back:hover {
+      background: #D4A017;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: #4B2E05;
+      padding: 1rem 0;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #CC5500;
+    }
+
+    .error-message {
+      background: #ffebee;
+      color: #c62828;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Your Earnings Dashboard</header>
+
+  <div class="earnings-container">
+    <div id="loadingMessage" class="loading">
+      <p>Loading your earnings data...</p>
+    </div>
+
+    <div id="earningsContent" style="display: none;">
+      <h2 style="text-align:center;" id="partnerName">Welcome, Partner!</h2>
+
+      <!-- Subscription Status -->
+      <div id="subscriptionInfo">
+        <!-- Subscription info will be loaded here -->
+      </div>
+
+      <div class="summary-cards">
+        <div class="card">
+          <h2 id="weeklyEarnings">₹0</h2>
+          <p>This Week</p>
+        </div>
+        <div class="card">
+          <h2 id="monthlyEarnings">₹0</h2>
+          <p>This Month</p>
+        </div>
+        <div class="card">
+          <h2 id="totalEarnings">₹0</h2>
+          <p>Total Earnings</p>
+        </div>
+        <div class="card">
+          <h2 id="completedJobs">0</h2>
+          <p>Completed Jobs</p>
+        </div>
+      </div>
+
+      <div class="recent-jobs">
+        <h3>Recent Completed Jobs</h3>
+        <table id="jobsTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Client</th>
+              <th>Service</th>
+              <th>Amount</th>
+              <th>Your Earnings</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody">
+            <!-- Jobs will be populated here -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="text-align:center;">
+        <a href="dashboard.html" class="btn-back">⬅ Back to Dashboard</a>
+      </div>
+    </div>
+
+    <div id="loginRequired" style="display: none; text-align: center;">
+      <h2>Please log in to view your earnings.</h2>
+      <div style="margin-top:1rem;">
+        <a href="login.html" class="btn-back">Go to Login</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 HelpHive | Empowering Local Professionals
+  </footer>
+
+  <!-- Include Firebase and earnings.js -->
+  <script type="module" src="js/earnings.js"></script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | HelpHive Partner</title>
+  <link rel="stylesheet" href="css/partner.css">
+
+  <style>
+    /* Menu styles */
+    .menu-container {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+    }
+
+    .menu-dots {
+      font-size: 26px;
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: 50%;
+      transition: background 0.3s;
+    }
+
+    .menu-dots:hover {
+      background-color: #f1f1f1;
+    }
+
+    .menu-content {
+      display: none;
+      position: absolute;
+      top: 35px;
+      right: 0;
+      background-color: white;
+      min-width: 160px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    .menu-content a {
+      color: #333;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      transition: background 0.3s;
+    }
+
+    .menu-content a:hover {
+      background-color: #f5f5f5;
+    }
+
+    .show {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Profile section on dashboard */
+    .dashboard-user {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 20px;
+      background: #f8f9fa;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .dashboard-user img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .dashboard-user-info h2 {
+      margin: 0;
+      font-size: 1.5em;
+      color: #333;
+    }
+
+    .dashboard-user-info p {
+      margin: 3px 0;
+      color: #555;
+      font-size: 0.95em;
+    }
+
+    /* Bookings Section Styles */
+    .bookings {
+      margin: 2rem 0;
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .booking-filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border: 2px solid #ff9100;
+      background: white;
+      color: #ff9100;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #ff9100;
+      color: white;
+    }
+
+    .bookings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .booking-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-left: 4px solid #ff9100;
+    }
+
+    .booking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .booking-id {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .booking-status {
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-accepted { background: #d1ecf1; color: #0c5460; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+
+    .booking-details p {
+      margin: 0.3rem 0;
+      color: #555;
+    }
+
+    .booking-actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-accept {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-complete {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-decline {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .no-bookings {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+     .profile-header {
+        background: linear-gradient(135deg, #ff9100, #e98000);
+        color: white;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .profile-display {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .profile-display img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid rgba(255,255,255,0.3);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .profile-info h2 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.8rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .profile-info p {
+        margin: 0.3rem 0;
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .profile-display {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .profile-display img {
+            width: 80px;
+            height: 80px;
+        }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">Help<span>Hive</span> Partner</div>
+
+    <div class="menu-container">
+      <div class="menu-dots" onclick="toggleMenu()">⋮</div>
+      <div id="menuDropdown1" class="menu-content">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="earnings.html">Earnings</a>
+        <a href="profile.html">Profile</a>
+        <a href="login.html">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="profile-header">
+    <div class="profile-display">
+        <img id="dashboardPhoto" src="images/faceless.png" alt="Profile Photo" />
+        <div class="profile-info">
+            <h2 id="dashboardName">Partner Name</h2>
+            <p id="dashboardProfession">Profession: --</p>
+            <p id="dashboardLocation">Location: --</p>
+            <p id="dashboardEmail">Email: --</p>
+        </div>
+    </div>
+</section>
+
+  <!-- User info section -->
+  <section class="dashboard-user">
+    <!-- <img id="dashPhoto" src="#" alt="User Photo"> -->
+    <div class="dashboard-user-info">
+      <h2 id="dashName">Partner Name</h2>
+      <p id="dashProfession">Profession: --</p>
+      <p id="dashEmail">Email: --</p>
+    </div>
+  </section>
+
+  <main class="dashboard">
+    <section class="welcome">
+      <h2>Welcome back, <span id="workerName">Partner</span> </h2>
+      <p>Here's a quick look at your excellence.</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <h3>Monthly Earnings</h3>
+        <p class="amount" id="monthlyEarnings">₹0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Total Earnings</h3>
+        <p class="amount" id="totalEarnings">₹0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Active Jobs</h3>
+        <p id="activeJobs">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Completed Jobs</h3>
+        <p id="completedJobs">0</p>
+      </div>
+    </section>
+
+    <!-- ADD THIS BOOKINGS SECTION -->
+    <section class="bookings">
+      <h3>Your Bookings</h3>
+      <div class="booking-filters">
+        <button class="filter-btn active" data-status="all">All</button>
+        <button class="filter-btn" data-status="pending">Pending</button>
+        <button class="filter-btn" data-status="accepted">Accepted</button>
+        <button class="filter-btn" data-status="completed">Completed</button>
+      </div>
+      <div id="bookingsList" class="bookings-list">
+        <!-- Bookings will be loaded here -->
+      </div>
+    </section>
+
+    <!-- <section class="jobs">
+      <h3>Recent Job Requests</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Service</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="jobTable">
+          <!-- Filled by JS -->
+        <!-- </tbody>
+      </table>
+    </section
+  </main>
+  <!-- Other sections kept same
+  <main class="active-jobs-page"> 
+    <section class="page-header">
+      <h1>Active Job Orders</h1>
+      <p>Keep track of your ongoing jobs and update their status </p>
+    </section>
+    <section class="active-job-list" id="activeJobsList"></section>
+  </main>
+
+  <main class="completed-page">
+    <section class="page-header">
+      <h1>Completed Jobs</h1>
+      <p>Review your successfully completed jobs, payments, and ratings </p>
+    </section>
+    <section class="completed-jobs-list" id="completedJobsList"></section>
+  </main>
+
+  <main class="jobs-page">
+    <section class="page-header">
+      <h1>Available Job Requests</h1>
+      <p>Accept a nearby job to start earning now</p>
+    </section>
+    <section class="job-list" id="jobList"></section>
+  </main> -->
+
+  <script>
+    // Menu
+    function toggleMenu() {
+      document.getElementById("menuDropdown1").classList.toggle("show");
+    }
+    window.onclick = function (event) {
+      if (!event.target.matches('.menu-dots')) {
+        const dropdowns = document.getElementsByClassName("menu-content");
+        for (let i = 0; i < dropdowns.length; i++) {
+          const openDropdown = dropdowns[i];
+          if (openDropdown.classList.contains('show')) {
+            openDropdown.classList.remove('show');
+          }
+        }
+      }
+    };
+  </script> 
+
+  <!-- Add the partner bookings script -->
+  <script type="module" src="./js/booking.js"></script>
+  <script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
